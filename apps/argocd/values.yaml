@@ -1,5 +1,8 @@
 global:
   domain: argocd.klr.kr
+  # 차트(9.5.2) 기본값 v3.3.7 대신 3.3 계열 최신 보안 패치를 쓴다.
+  image:
+    tag: v3.3.19
 
 server:
   ingress:

@@ -5,6 +5,8 @@ metadata:
   namespace: mail
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    # 관리자 화면 — 내부망(VPN) 전용
+    nginx.ingress.kubernetes.io/whitelist-source-range: "10.0.10.0/24,10.0.100.0/24"
 spec:
   ingressClassName: nginx
   tls:

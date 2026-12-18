@@ -1,4 +1,14 @@
 controller:
+  # 업스트림 ingress-nginx 는 2026-03 은퇴(v1.15.1 이 마지막). nginx 보안 패치가
+  # 백포트되는 Rancher 포크 이미지를 digest 로 고정해 사용한다.
+  # 새 릴리스: https://github.com/rancher/ingress-nginx/releases
+  image:
+    registry: registry.rancher.com
+    image: rancher/nginx-ingress-controller
+    tag: v1.15.2-prime9
+    digest: sha256:ada8f823e78066284cccefca97000649f6d14e02827b58d7e167b1d608d9caec
+  replicaCount: 2
+  priorityClassName: revenue-critical
   service:
     annotations:
       oci.oraclecloud.com/load-balancer-type: "nlb"

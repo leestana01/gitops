@@ -31,8 +31,9 @@ spec:
       max:
         cpu: "1500m"
         memory: "3Gi"
+      # cert-manager ACME solver 파드가 10m 을 요청한다. 이보다 높이면 인증서 갱신이 막힌다.
       min:
-        cpu: "50m"
+        cpu: "10m"
         memory: "64Mi"
 ---
 apiVersion: v1
