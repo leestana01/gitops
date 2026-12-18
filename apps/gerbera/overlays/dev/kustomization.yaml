@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - configmap.yaml
+  - ingress.yaml
+  - namespace.yaml
+namespace: gerbera-dev
+nameSuffix: -dev
+images:
+  - name: ghcr.io/leestana01/gerbera
+    newTag: dev-1

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gerbera-config
+data:
+  # 단일 shared NFS 안에서 이 환경이 쓰는 서브디렉토리.
+  DATA_SUBPATH: "gerbera"
