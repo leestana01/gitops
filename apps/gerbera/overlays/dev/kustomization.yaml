@@ -9,4 +9,4 @@ namespace: gerbera-dev
 nameSuffix: -dev
 images:
   - name: ghcr.io/leestana01/gerbera
-    newTag: dev-5
+    newTag: dev-7
