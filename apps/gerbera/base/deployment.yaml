@@ -5,11 +5,14 @@ metadata:
   labels:
     app: gerbera
 spec:
-  # SQLite 단일 파일 + 인메모리 이벤트 버스(SSE)라 수평 확장 불가.
-  # 파일 락을 끄고(SQLITE_NOLOCK) 쓰므로 두 파드가 겹치지 않게 반드시 Recreate.
+  # 실시간 알림(SSE)이 프로세스 메모리 기반이라 1개로 둔다.
+  # 데이터는 MySQL 에 있어 교체 중 잠깐 겹치는 것은 안전하므로, 끊김 없이 교체한다.
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: gerbera
@@ -22,48 +25,21 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # kubelet 이 subPath 디렉토리를 root 로 만들므로 앱 사용자(node, 1000)에게 넘긴다.
-        - name: init-data
-          image: docker.io/library/busybox:1.36
-          command: ["sh", "-c", "chown 1000:1000 /data"]
-          env:
-            - name: DATA_SUBPATH
-              valueFrom:
-                configMapKeyRef:
-                  name: gerbera-config
-                  key: DATA_SUBPATH
-          resources:
-            requests:
-              cpu: "10m"
-              memory: "16Mi"
-            limits:
-              memory: "32Mi"
-          volumeMounts:
-            - name: shared
-              mountPath: /data
-              subPathExpr: $(DATA_SUBPATH)
       containers:
         - name: gerbera
           image: ghcr.io/leestana01/gerbera
           ports:
             - containerPort: 3000
               name: http
-          env:
-            - name: DATA_SUBPATH
-              valueFrom:
-                configMapKeyRef:
-                  name: gerbera-config
-                  key: DATA_SUBPATH
-            - name: DATA_DIR
-              value: /data
-            # NFS 원격 락이 멈추는 문제를 피한다. 단일 파드 전제.
-            - name: SQLITE_NOLOCK
-              value: "1"
-          volumeMounts:
-            - name: shared
-              mountPath: /data
-              subPathExpr: $(DATA_SUBPATH)
+          envFrom:
+            - configMapRef:
+                name: gerbera-config
+            # 키: MYSQL_PASSWORD
+            - secretRef:
+                name: gerbera-mysql
+            # 키: SMTP_USER, SMTP_PASSWORD
+            - secretRef:
+                name: gerbera-smtp
           resources:
             requests:
               cpu: "50m"
@@ -85,7 +61,7 @@ spec:
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
-              path: /api/health
+              path: /api/live
               port: 3000
             periodSeconds: 20
             timeoutSeconds: 5
@@ -98,9 +74,3 @@ spec:
               drop: [ALL]
       # 열린 SSE 연결이 교체를 붙잡지 않도록 짧게 둔다.
       terminationGracePeriodSeconds: 10
-      volumes:
-        # 클러스터 공용 단일 NFS. PVC 를 새로 만들지 않고 subPath 로 앱별 디렉토리만 쓴다.
-        - name: shared
-          nfs:
-            server: 10.96.78.207
-            path: /shared

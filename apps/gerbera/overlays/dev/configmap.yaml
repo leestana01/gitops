@@ -3,5 +3,9 @@ kind: ConfigMap
 metadata:
   name: gerbera-config
 data:
-  # 단일 shared NFS 안에서 이 환경이 쓰는 서브디렉토리.
-  DATA_SUBPATH: "gerbera-dev"
+  APP_URL: "https://dev.gerbera.klr.kr"
+  MYSQL_HOST: "heatwave-mysql.subnetprivate02.armvcn.oraclevcn.com"
+  MYSQL_USER: "gerbera"
+  MYSQL_DATABASE: "gerbera_dev"
+  SMTP_HOST: "smtp.email.ap-chuncheon-1.oci.oraclecloud.com"
+  MAIL_FROM: "no-reply@klr.kr"
