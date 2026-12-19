@@ -8,4 +8,4 @@ resources:
 namespace: gerbera
 images:
   - name: ghcr.io/leestana01/gerbera
-    newTag: prod-8
+    newTag: prod-10
