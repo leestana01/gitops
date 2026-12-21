@@ -40,6 +40,10 @@ spec:
             # 키: SMTP_USER, SMTP_PASSWORD
             - secretRef:
                 name: gerbera-smtp
+            # 키: KAKAO_REST_API_KEY, KAKAO_CLIENT_SECRET. 없으면 카카오 로그인 버튼이 숨는다.
+            - secretRef:
+                name: gerbera-kakao
+                optional: true
           resources:
             requests:
               cpu: "50m"
